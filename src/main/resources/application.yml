@@ -1,0 +1,27 @@
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          jira:
+            client-id: ${JIRA_CLIENT_ID}
+            client-secret: ${JIRA_CLIENT_SECRET}
+            scope: READ
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          jira:
+            authorization-uri: ${JIRA_BASE_URL}/rest/oauth2/latest/authorize
+            token-uri: ${JIRA_BASE_URL}/rest/oauth2/latest/token
+            user-info-uri: ${JIRA_BASE_URL}/rest/api/2/myself
+            user-name-attribute: name
+
+app:
+  jira:
+    base-url: ${JIRA_BASE_URL:https://agile.8x8.com}
+  confluence:
+    base-url: ${CONFLUENCE_BASE_URL:https://confluence.8x8.com}
+    integrations-parent-page-id: "102764426"
+
+server:
+  port: 8080

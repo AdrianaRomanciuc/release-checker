@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Release Status Results</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .result-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background-color: #fafafa;
+        }
+        .result-card.released {
+            border-left: 4px solid #28a745;
+        }
+        .result-card.not-released {
+            border-left: 4px solid #ffc107;
+        }
+        .result-card.error {
+            border-left: 4px solid #dc3545;
+        }
+        .ticket-key {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .status-badge.released {
+            background-color: #28a745;
+            color: white;
+        }
+        .status-badge.not-released {
+            background-color: #ffc107;
+            color: #333;
+        }
+        .info-row {
+            margin: 10px 0;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #555;
+            display: inline-block;
+            min-width: 150px;
+        }
+        .info-value {
+            color: #333;
+        }
+        .confluence-links {
+            margin-top: 15px;
+        }
+        .confluence-links ul {
+            list-style: none;
+            padding: 0;
+        }
+        .confluence-links li {
+            padding: 5px 0;
+        }
+        .back-button {
+            display: inline-block;
+            background-color: #6c757d;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 4px;
+            margin-top: 30px;
+            transition: background-color 0.3s;
+        }
+        .back-button:hover {
+            background-color: #5a6268;
+        }
+        .error-message {
+            color: #dc3545;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Release Status Results</h1>
+
+        <div th:if="${results.isEmpty()}">
+            <p>No valid tickets found. Please enter valid Jira ticket keys (IS-, IN-, or VCC- prefixes).</p>
+        </div>
+
+        <div th:each="result : ${results}">
+            <div class="result-card"
+                 th:classappend="${result.errorMessage != null} ? 'error' : (${result.releasedToProduction} ? 'released' : 'not-released')">
+
+                <div class="ticket-key" th:text="${result.ticketKey}"></div>
+
+                <div th:if="${result.errorMessage != null}">
+                    <p class="error-message" th:text="${result.errorMessage}"></p>
+                </div>
+
+                <div th:unless="${result.errorMessage != null}">
+                    <div class="info-row">
+                        <span class="info-label">Summary:</span>
+                        <span class="info-value" th:text="${result.summary}"></span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">Jira Status:</span>
+                        <span class="info-value" th:text="${result.status}"></span>
+                    </div>
+
+                    <div class="info-row" th:if="${!result.fixVersions.isEmpty()}">
+                        <span class="info-label">Fix Versions:</span>
+                        <span class="info-value" th:text="${#strings.listJoin(result.fixVersions, ', ')}"></span>
+                    </div>
+
+                    <div class="status-badge"
+                         th:classappend="${result.releasedToProduction} ? 'released' : 'not-released'"
+                         th:text="${result.releasedToProduction} ? 'Released to Production' : 'Not Released to Production'">
+                    </div>
+
+                    <div th:if="${result.releaseVersion != null}" class="info-row">
+                        <span class="info-label">Release Version:</span>
+                        <span class="info-value" th:text="${result.releaseVersion}"></span>
+                    </div>
+
+                    <div th:if="${result.releaseDate != null}" class="info-row">
+                        <span class="info-label">Release Date:</span>
+                        <span class="info-value" th:text="${result.releaseDate}"></span>
+                    </div>
+
+                    <div th:if="${!result.confluencePages.isEmpty()}" class="confluence-links">
+                        <div class="info-label">Related Confluence Pages:</div>
+                        <ul>
+                            <li th:each="page : ${result.confluencePages}">
+                                <span th:text="${page}"></span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div th:if="${result.confluencePages.isEmpty()}" class="info-row">
+                        <span class="info-label">Confluence Pages:</span>
+                        <span class="info-value">No release notes found</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <a href="/check" class="back-button">Check More Tickets</a>
+    </div>
+</body>
+</html>
